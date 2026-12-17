@@ -1,0 +1,11 @@
+{
+  "name": "icebirbs-chat-mascots",
+  "version": "2.0.0",
+  "description": "Icebirb's Chat Mascots — Customizable Twitch chat mascot overlay with OBS Studio integration and Windows System Tray launcher",
+  "main": "src/server/index.js",
+  "scripts": {
+    "start": "node src/server/index.js",
+    "setup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1",
+    "tray": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1 -LaunchOnly"
+  }
+}

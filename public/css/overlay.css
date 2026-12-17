@@ -1,0 +1,257 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: rgba(0, 0, 0, 0);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  user-select: none;
+}
+
+#status {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 9999;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(14, 14, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #efeff1;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #eb0400;
+  display: inline-block;
+}
+
+#status.connected::before {
+  background: #00f593;
+}
+
+#status.connecting::before {
+  background: #ffb800;
+}
+
+body.hide-status #status {
+  display: none !important;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transition: opacity 0.25s ease;
+}
+
+.sprite-entity {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  contain: layout style;
+  will-change: transform, opacity;
+}
+
+.sprite-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.sprite-base {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  z-index: 0;
+}
+
+.sprite-accessory {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sprite-nametag {
+  position: absolute;
+  z-index: 20;
+  --nt-x: 0px;
+  --nt-y: 0px;
+  --nt-gap-v: 6px;
+  --nt-gap-h: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(14, 14, 16, 0.86);
+  border: 2px solid #9146ff;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.sprite-nametag.nametag-plain {
+  background: transparent;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 4px;
+  text-shadow:
+    -1px -1px 0 #000,
+     1px -1px 0 #000,
+    -1px  1px 0 #000,
+     1px  1px 0 #000,
+     0    2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.sprite-nametag.tag-pos-bottom {
+  top: calc(100% + var(--nt-gap-v));
+  left: 50%;
+  transform: translate(calc(-50% + var(--nt-x)), var(--nt-y));
+}
+
+.sprite-nametag.tag-pos-top {
+  bottom: calc(100% + var(--nt-gap-v));
+  left: 50%;
+  transform: translate(calc(-50% + var(--nt-x)), var(--nt-y));
+}
+
+.sprite-nametag.tag-pos-left {
+  right: calc(100% + var(--nt-gap-h));
+  top: 50%;
+  transform: translate(var(--nt-x), calc(-50% + var(--nt-y)));
+}
+
+.sprite-nametag.tag-pos-right {
+  left: calc(100% + var(--nt-gap-h));
+  top: 50%;
+  transform: translate(var(--nt-x), calc(-50% + var(--nt-y)));
+}
+
+.sprite-nametag.tag-pos-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(calc(-50% + var(--nt-x)), calc(-50% + var(--nt-y)));
+}
+
+.sprite-nametag.tag-pos-top-left {
+  bottom: calc(100% + var(--nt-gap-v));
+  left: 0;
+  transform: translate(var(--nt-x), var(--nt-y));
+}
+
+.sprite-nametag.tag-pos-top-right {
+  bottom: calc(100% + var(--nt-gap-v));
+  right: 0;
+  transform: translate(var(--nt-x), var(--nt-y));
+}
+
+.sprite-nametag.tag-pos-bottom-left {
+  top: calc(100% + var(--nt-gap-v));
+  left: 0;
+  transform: translate(var(--nt-x), var(--nt-y));
+}
+
+.sprite-nametag.tag-pos-bottom-right {
+  top: calc(100% + var(--nt-gap-v));
+  right: 0;
+  transform: translate(var(--nt-x), var(--nt-y));
+}
+
+.sprite-bubble {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  z-index: 25;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #efeff1;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  word-break: break-word;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.sprite-entity.has-top-tag .sprite-bubble {
+  bottom: calc(100% + 38px);
+}
+
+/* Entrance & Exit Animations */
+@keyframes animInPop {
+  0% { opacity: 0; scale: 0.35; }
+  70% { opacity: 1; scale: 1.08; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes animInFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes animInSlideUp {
+  from { opacity: 0; translate: 0 36px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes animInDrop {
+  from { opacity: 0; translate: 0 -40px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes animOutFade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes animOutShrink {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 0.2; }
+}
+
+@keyframes animOutSlideDown {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 36px; }
+}
+
+.anim-in-pop { animation: animInPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-in-fade { animation: animInFade 0.3s ease forwards; }
+.anim-in-slide-up { animation: animInSlideUp 0.35s ease-out forwards; }
+.anim-in-drop { animation: animInDrop 0.35s ease-out forwards; }
+
+.anim-out-fade { animation: animOutFade 0.3s ease forwards; }
+.anim-out-shrink { animation: animOutShrink 0.3s ease forwards; }
+.anim-out-slide-down { animation: animOutSlideDown 0.3s ease forwards; }

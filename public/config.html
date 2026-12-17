@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icebirb's Chat Mascots</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/css/overlay.css">
+  <link rel="stylesheet" href="/css/config.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-main">
+      <div class="topbar-left">
+        <h1 class="app-title"><img src="/logo.svg" alt="" class="app-logo"><span>Icebirb's Chat Mascots</span></h1>
+        <span id="serverBadge" class="badge">Connecting...</span>
+        <span id="obsHeaderBadge" class="badge">OBS WS: Off</span>
+        <div class="channel-inline">
+          <label for="channelNameInput">Channel: </label>
+          <input type="text" id="channelNameInput" placeholder="icebirbs">
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="pauseBtn" type="button">Pause Overlay</button>
+        <button id="clearBtn" type="button">Clear Screen</button>
+        <button id="resetBtn" type="button" class="danger">Reset Defaults</button>
+        <button id="saveBtn" type="button" class="primary">
+          <span id="unsavedDot" class="unsaved-dot"></span>
+          Save &amp; Apply Live
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="appearance" type="button">Appearance &amp; Accessories</button>
+      <button class="tab-btn" data-tab="movement" type="button">Movement</button>
+      <button class="tab-btn" data-tab="triggers" type="button">When &amp; Triggers</button>
+      <button class="tab-btn" data-tab="roles" type="button">Twitch Roles</button>
+      <button class="tab-btn" data-tab="users" type="button">Specific Users</button>
+      <button class="tab-btn" data-tab="obs" type="button">OBS Integration</button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Tabbed Settings -->
+    <section class="editor-col">
+
+      <!-- TAB 1: Appearance & Accessories -->
+      <div id="tab-appearance" class="tab-panel active">
+        <div class="card">
+          <h3>Default Base Image</h3>
+          <p class="muted">Select the base character image or uplaod a custom image.</p>
+          <div id="defaultBaseGallery" class="asset-grid"></div>
+          <div id="baseUploadZone" class="upload-zone" tabindex="0">
+            Drop a base image here or <strong>click to upload</strong> <!--(PNG, GIF, WebP, SVG up to 10MB) -->
+            <input id="baseUploadInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Size, Opacity &amp; Chat Bubbles</h3>
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-label">
+                <span>Base Size</span>
+                <span class="range-value-box">
+                  <input type="number" id="defaultSizeNum" class="range-num-input" min="48" max="600" step="1" value="96" aria-label="Base Size in pixels">
+                  <span class="range-unit">px</span>
+                </span>
+              </div>
+              <input type="range" id="defaultSize" min="48" max="600" step="4">
+            </div>
+            <div class="field">
+              <div class="field-label">
+                <span>Opacity</span>
+                <span class="range-value-box">
+                  <input type="number" id="defaultOpacityNum" class="range-num-input" min="10" max="100" step="1" value="100" aria-label="Opacity percentage">
+                  <span class="range-unit">%</span>
+                </span>
+              </div>
+              <input type="range" id="defaultOpacity" min="10" max="100" step="5">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Chat Bubble Duration (ms)</label>
+              <input type="number" id="chatBubbleDurationMs" min="500" max="30000" step="250">
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center;">
+              <label class="check-row"><input type="checkbox" id="defaultFlipX"> Flip Base Horizontally</label>
+              <label class="check-row"><input type="checkbox" id="showChatBubble"> Show Chat Message Bubble</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Username (Nametag) Display &amp; Positioning</span>
+            <button id="resetNametagPosBtn" type="button" class="small">Reset Position</button>
+          </h3>
+          <label class="check-row" style="margin-bottom:10px;">
+            <input type="checkbox" id="showNametag">
+            Enable Username Display (uncheck to disable &amp; remove username from sprites)
+          </label>
+          <div id="nametagControlsWrap">
+            <div class="grid-2">
+              <div class="field">
+                <label>Username Position</label>
+                <select id="nametagPosition">
+                  <option value="bottom">Bottom Center</option>
+                  <option value="top">Top Center</option>
+                  <option value="left">Left</option>
+                  <option value="right">Right</option>
+                  <option value="center">Center (Over Sprite)</option>
+                  <option value="top-left">Top Left</option>
+                  <option value="top-right">Top Right</option>
+                  <option value="bottom-left">Bottom Left</option>
+                  <option value="bottom-right">Bottom Right</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Username Style</label>
+                <select id="nametagStyle">
+                  <option value="pill">Badge Pill (Background + Role Border)</option>
+                  <option value="plain">Plain Text (Outlined, No Box)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <div class="field-label">
+                  <span>Offset X</span>
+                  <span class="range-value-box">
+                    <input type="number" id="nametagOffsetXNum" class="range-num-input" min="-200" max="200" step="1" value="0" aria-label="Nametag Offset X in pixels">
+                    <span class="range-unit">px</span>
+                  </span>
+                </div>
+                <input type="range" id="nametagOffsetX" min="-200" max="200" step="2">
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  <span>Offset Y</span>
+                  <span class="range-value-box">
+                    <input type="number" id="nametagOffsetYNum" class="range-num-input" min="-200" max="200" step="1" value="0" aria-label="Nametag Offset Y in pixels">
+                    <span class="range-unit">px</span>
+                  </span>
+                </div>
+                <input type="range" id="nametagOffsetY" min="-200" max="200" step="2">
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  <span>Font Size</span>
+                  <span class="range-value-box">
+                    <input type="number" id="nametagFontSizeNum" class="range-num-input" min="8" max="36" step="1" value="13" aria-label="Nametag Font Size in pixels">
+                    <span class="range-unit">px</span>
+                  </span>
+                </div>
+                <input type="range" id="nametagFontSize" min="8" max="36" step="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Default Overlay Accessories</span>
+            <button id="addDefaultAccBtn" type="button" class="primary small">+ Add Accessory</button>
+          </h3>
+          <p class="muted">Accessories are layered directly over the base image. Adjust offset, scale, rotation, and layer order.</p>
+          <div id="defaultAccessoriesList" class="acc-list"></div>
+          <div id="accUploadZone" class="upload-zone" tabindex="0">
+            Drop an accessory image here or <strong>click to upload</strong>
+            <input id="accUploadInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Movement -->
+      <div id="tab-movement" class="tab-panel">
+        <div class="card">
+          <h3>Movement &amp; Looping</h3>
+          <div class="grid-2" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+            <div class="field">
+              <label>Editing Movement For</label>
+              <select id="movementTargetScope">
+                <option value="default">Global Default</option>
+                <option value="role">Specific Twitch Role</option>
+                <option value="user">Independent Specific User</option>
+              </select>
+            </div>
+            <div id="movementRolePickerWrap" class="field" style="display:none;">
+              <label>Select Twitch Role</label>
+              <select id="movementTargetRole"></select>
+            </div>
+            <div id="movementUserPickerWrap" class="field" style="display:none;">
+              <label>Select or Add User</label>
+              <select id="movementTargetUser"></select>
+              <div class="copy-row" style="margin-top:6px;">
+                <input type="text" id="movementNewUserInput" placeholder="Add Twitch username...">
+                <button id="movementAddUserBtn" type="button" class="small primary">+ Add</button>
+              </div>
+            </div>
+          </div>
+          <div id="movementOverrideWrap" style="display:none; margin-bottom:10px;">
+            <label class="check-row">
+              <input type="checkbox" id="movementOverrideToggle">
+              <span id="movementOverrideLabel">Use independent custom movement for this target</span>
+            </label>
+          </div>
+          <div id="defaultMovementContainer"></div>
+        </div>
+
+        <div class="card">
+          <h3>Entrance &amp; Exit Animations</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>Entrance Animation</label>
+              <select id="entranceAnimation">
+                <option value="pop">Pop In</option>
+                <option value="fade">Fade In</option>
+                <option value="slide-up">Slide Up</option>
+                <option value="drop">Drop From Top</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Exit Animation</label>
+              <select id="exitAnimation">
+                <option value="fade">Fade Out</option>
+                <option value="shrink">Shrink Out</option>
+                <option value="slide-down">Slide Down</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: When & Triggers -->
+      <div id="tab-triggers" class="tab-panel">
+        <div class="card">
+          <h3>When Should Sprites Appear?</h3>
+          <div class="grid-2">
+            <div>
+              <label class="check-row"><input type="checkbox" id="trigChat"> Any Chat Message</label>
+              <label class="check-row"><input type="checkbox" id="trigFirstMsg"> First-Time Chat Message Only</label>
+              <label class="check-row"><input type="checkbox" id="trigCommand"> Specific Chat Commands</label>
+              <div class="field" style="margin-top:6px;">
+                <label>Commands (comma or newline separated)</label>
+                <input type="text" id="trigCommandsList" placeholder="!mascot, !join, !hi">
+              </div>
+            </div>
+            <div>
+              <label class="check-row"><input type="checkbox" id="trigSub"> Subscriptions, Resubs &amp; Gift Subs</label>
+              <label class="check-row"><input type="checkbox" id="trigCheer"> Cheers / Bits</label>
+              <div class="field">
+                <label>Minimum Cheer Bits</label>
+                <input type="number" id="trigMinBits" min="0" step="1">
+              </div>
+              <label class="check-row"><input type="checkbox" id="trigRaid"> Incoming Raids</label>
+              <label class="check-row"><input type="checkbox" id="trigRedemption"> Channel Point Redemptions</label>
+              <div class="field">
+                <label>Reward IDs (optional, comma separated)</label>
+                <input type="text" id="trigRewardIds" placeholder="Leave blank for any redemption">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Duration, Concurrency &amp; Cooldowns</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>Duration Mode</label>
+              <select id="durationMode">
+                <option value="timed">Timed (auto-hide after duration)</option>
+                <option value="inactivity">Inactivity (hide after user is quiet)</option>
+                <option value="persistent">Persistent for the Stream (stay until cleared)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label id="displayDurationLabel">Display Duration (ms)</label>
+              <input type="number" id="displayDurationMs" min="500" step="500">
+              <span id="durationInactivityHint" class="muted" style="display:none;">Mascot stays on screen while the user is active in chat, then disappears after this quiet time.</span>
+              <span id="durationPersistentHint" class="muted" style="display:none;">Sprites stay on screen for the whole stream (even across OBS refreshes) until cleared.</span>
+            </div>
+            <div class="field">
+              <label>Concurrency Mode</label>
+              <select id="concurrencyMode">
+                <option value="per-user">Per-User (1 sprite per chatter)</option>
+                <option value="multi">Multi-Spawn (every event spawns)</option>
+                <option value="queue">Queue (1 at a time FIFO)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Max On-Screen Mascots (1–500)</label>
+              <input type="number" id="maxSprites" min="1" max="500" step="1">
+            </div>
+            <div class="field">
+              <label>When Full (Overflow Policy)</label>
+              <select id="overflowPolicy">
+                <option value="replace-oldest">Replace Oldest</option>
+                <option value="ignore">Ignore New Until Space Opens</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Global Cooldown (ms)</label>
+              <input type="number" id="globalCooldownMs" min="0" step="250">
+            </div>
+            <div class="field">
+              <label>Per-User Cooldown (ms)</label>
+              <input type="number" id="userCooldownMs" min="0" step="250">
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="refreshOnRepeat"> Refresh duration timer when same user triggers again</label>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <span class="muted">Stream Session Persistence: <span id="sessionCountBadge" class="badge">0 active</span></span>
+            <button id="resetSessionBtn" type="button" class="small danger">Reset Stream Session</button>
+          </div>
+          <div id="sessionUsersList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Always-Visible &amp; Ignored Users</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>Always-Visible Users (one username per line)</label>
+              <textarea id="alwaysShowUsers" rows="4" placeholder="icebirbs"></textarea>
+            </div>
+            <div class="field">
+              <label>Ignored Users / Bots (one username per line)</label>
+              <textarea id="ignoredUsers" rows="4" placeholder="nightbot&#10;streamelements"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Twitch Roles -->
+      <div id="tab-roles" class="tab-panel">
+        <div class="card">
+          <h3>
+            <span>Twitch Role Priority &amp; Overrides</span>
+          </h3>
+          <p class="muted">Roles are evaluated top-to-bottom. Click a role to customize its image, accessories, movement, and preview it live.</p>
+          <label class="check-row" style="margin-bottom:12px;">
+            <input type="checkbox" id="stackRoleAccessories">
+            Stack accessories from all matching enabled roles (e.g. Mod + Sub wears both)
+          </label>
+          <div id="rolesList" class="entity-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Specific Users -->
+      <div id="tab-users" class="tab-panel">
+        <div class="card">
+          <h3>User-Specific Overrides</h3>
+          <p class="muted">Customize specific Twitch viewers with their own base image, accessories, always-visible status, or movement.</p>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="copy-row">
+              <input type="text" id="newUsernameInput" placeholder="Enter Twitch username (e.g. icebirbs)">
+              <button id="addUserBtn" type="button" class="primary">+ Add User</button>
+            </div>
+            <input type="text" id="userSearchInput" placeholder="Filter configured users...">
+          </div>
+          <div id="usersList" class="entity-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: OBS Integration -->
+      <div id="tab-obs" class="tab-panel">
+        <div class="card">
+          <h3>OBS Browser Source &amp; Dock URLs</h3>
+          <div class="field">
+            <label>1. OBS Browser Source URL (Recommended: 1920 × 1080, 60 FPS)</label>
+            <div class="copy-row">
+              <input type="text" id="obsOverlayUrl" readonly>
+              <button id="copyOverlayUrlBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>2. OBS Custom Browser Dock URL (Docks → Custom Browser Docks)</label>
+            <div class="copy-row">
+              <input type="text" id="obsDockUrl" readonly>
+              <button id="copyDockUrlBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="showStatusBadge"> Show Twitch status badge on overlay</label>
+          <label class="check-row"><input type="checkbox" id="hideWhenInactive"> Hide &amp; pause overlay automatically when OBS source is hidden/inactive</label>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>OBS WebSocket v5 Control</span>
+            <span id="obsPanelBadge" class="badge">Disconnected</span>
+          </h3>
+          <p class="muted">In OBS Studio: Tools → WebSocket Server Settings → Enable WebSocket Server (default port 4455).</p>
+          <label class="check-row"><input type="checkbox" id="obsWsEnabled"> Enable OBS WebSocket auto-connect</label>
+          <div class="grid-2">
+            <div class="field">
+              <label>WebSocket URL</label>
+              <input type="text" id="obsWsUrl" placeholder="ws://127.0.0.1:4455">
+            </div>
+            <div class="field">
+              <label>WebSocket Password</label>
+              <input type="password" id="obsWsPassword" placeholder="Leave blank if auth disabled">
+            </div>
+          </div>
+          <div class="field">
+            <label>Target Browser Source Name</label>
+            <input type="text" id="obsSourceName" placeholder="Icebirb's Chat Mascots">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button id="obsConnectBtn" type="button" class="primary">Connect to OBS</button>
+            <button id="obsDisconnectBtn" type="button">Disconnect</button>
+            <button id="obsAddSourceBtn" type="button" class="success">Add Browser Source to Current Scene</button>
+            <button id="obsRefreshSourceBtn" type="button">Refresh OBS Source</button>
+          </div>
+
+          <div id="obsSceneDetails" class="muted" style="margin-bottom:10px;">Not connected to OBS.</div>
+
+          <div class="field">
+            <label>Scene Filter (only show sprites when OBS is on checked scenes; leave all unchecked to show on every scene)</label>
+            <div id="obsScenesChecklist" class="grid-2"></div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="obsAutoClear"> Clear active sprites automatically when switching OBS scenes</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Preview & Event Simulator -->
+    <aside class="preview-col">
+      <div class="card">
+        <h3>
+          <span>Live Preview</span>
+          <span id="previewTargetLabel" class="preview-target-label">Default Profile</span>
+        </h3>
+        <div class="preview-mode-bar" role="group" aria-label="Preview Mode">
+          <button id="animatedPreviewBtn" type="button" class="preview-mode-btn active">Animated Preview</button>
+          <button id="stillPreviewBtn" type="button" class="preview-mode-btn" title="Freeze, center, and zoom the mascot to fine-tune size and accessories">Still Preview</button>
+        </div>
+        <div id="stillZoomBar" class="still-zoom-bar" aria-label="Still Preview Zoom Controls">
+          <span class="still-zoom-label">Zoom</span>
+          <button id="stillZoomOutBtn" type="button" class="small still-zoom-step" title="Zoom Out (-25%)" aria-label="Zoom Out">&minus;</button>
+          <input type="range" id="stillZoomRange" min="50" max="800" step="10" value="250" aria-label="Still Preview Zoom">
+          <button id="stillZoomInBtn" type="button" class="small still-zoom-step" title="Zoom In (+25%)" aria-label="Zoom In">+</button>
+          <span class="range-value-box">
+            <input type="number" id="stillZoomNum" class="range-num-input" min="50" max="800" step="1" value="250" aria-label="Still Preview Zoom percentage">
+            <span class="range-unit">%</span>
+          </span>
+          <button id="stillZoom100Btn" type="button" class="small" title="View at 1:1 stream proportions (100%)">100%</button>
+          <button id="stillZoomResetBtn" type="button" class="small" title="Reset zoom (250%) and re-center mascot">Reset</button>
+        </div>
+        <div id="previewStageWrap" class="preview-stage-wrap">
+          <div id="previewStage"></div>
+          <div id="stillPreviewHint" class="still-preview-hint">Scroll to zoom &bull; Drag to pan</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button id="replayPreviewBtn" type="button">Replay Preview</button>
+          <button id="testLiveBtn" type="button" class="primary">Send to Live OBS Overlay</button>
+          <button id="clearLiveBtn" type="button">Clear Live</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Twitch Event Simulator</h3>
+        <p class="muted">Test how roles, users, accessories, and movement behave on your live OBS Browser Source.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label>Event Type</label>
+            <select id="simEventType">
+              <option value="chat">Chat Message</option>
+              <option value="command">Chat Command</option>
+              <option value="sub">Subscription</option>
+              <option value="cheer">Cheer (Bits)</option>
+              <option value="raid">Raid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Simulated Role</label>
+            <select id="simRole">
+              <option value="broadcaster">Broadcaster</option>
+              <option value="mod">Moderator</option>
+              <option value="vip">VIP</option>
+              <option value="founder">Founder</option>
+              <option value="sub3">Subscriber Tier 3</option>
+              <option value="sub2">Subscriber Tier 2</option>
+              <option value="sub1" selected>Subscriber Tier 1</option>
+              <option value="sub">Subscriber (Generic)</option>
+              <option value="artist">Artist</option>
+              <option value="everyone">Everyone</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input type="text" id="simUsername" value="testviewer">
+          </div>
+          <div class="field">
+            <label>Bits (for Cheer)</label>
+            <input type="number" id="simBits" value="100" min="1">
+          </div>
+        </div>
+        <div class="field">
+          <label>Message / Command Text</label>
+          <input type="text" id="simMessage" value="!mascot Hello chat!">
+        </div>
+        <button id="simFireBtn" type="button" class="primary" style="width:100%;">Fire Simulated Event to Overlay</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Accessory Picker Modal -->
+  <div id="accModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Choose an Accessory</h3>
+        <button id="closeAccModalBtn" type="button" class="small">Close</button>
+      </div>
+      <p class="muted">Pick a starter or uploaded accessory to layer onto this character.</p>
+      <div id="accModalGrid" class="asset-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/js/movement.js"></script>
+  <script src="/js/identifier.js"></script>
+  <script src="/js/config-ui.js"></script>
+</body>
+</html>
